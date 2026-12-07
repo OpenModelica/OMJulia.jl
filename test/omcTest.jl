@@ -44,9 +44,11 @@ import OMJulia
             omc = OMJulia.OMCSession()
             OMJulia.sendExpression(omc, "cd(\"$workdir\")")
             version = OMJulia.sendExpression(omc, "getVersion()")
-            # "v1.26.0", "OpenModelica v1.26.0", "OpenModelica 1.26.0",
-            # "v2.0.0-dev.12+gff31008.cmake": any major version.
-            @test occursin(r"^(OpenModelica )?v?\d+\.\d+", version)
+            # omc reports e.g. "v2.0.0-dev.12+gff31008.cmake" or
+            # "OpenModelica v1.26.3 (64-bit)": drop the name and the suffix
+            # and the rest must be a version number, of any major.
+            versionNumber = first(split(chopprefix(version, "OpenModelica ")))
+            @test tryparse(VersionNumber, versionNumber) !== nothing
             a = OMJulia.sendExpression(omc, "model a end a;")
             @test a == [:a]
 
